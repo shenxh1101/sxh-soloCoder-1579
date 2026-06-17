@@ -43,14 +43,7 @@ export default function Dashboard() {
 
     const monthWasteCost = wasteRecords
       .filter((r) => isThisMonth(r.date))
-      .reduce((sum, r) => {
-        const product = products.find((p) => p.id === r.productId);
-        if (product) {
-          const cost = calculateProductCost(product, ingredients);
-          return sum + cost * r.quantity;
-        }
-        return sum;
-      }, 0);
+      .reduce((sum, r) => sum + r.cost, 0);
 
     const weekPlans = plans.filter((p) => {
       const planDate = new Date(p.date);

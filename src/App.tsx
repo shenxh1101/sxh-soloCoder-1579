@@ -7,8 +7,23 @@ import Production from '@/pages/Production/Production';
 import Inventory from '@/pages/Inventory/Inventory';
 import Costs from '@/pages/Costs/Costs';
 import Reports from '@/pages/Reports/Reports';
+import { useDataMigration } from '@/hooks/useDataMigration';
+import { Loader2 } from 'lucide-react';
 
 export default function App() {
+  const isMigrationComplete = useDataMigration();
+
+  if (!isMigrationComplete) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-bakery-200">
+        <div className="flex items-center gap-3 text-bakery-800">
+          <Loader2 className="w-6 h-6 animate-spin text-wheat" />
+          <span className="font-medium">正在初始化数据...</span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <ToastProvider>
       <Router>

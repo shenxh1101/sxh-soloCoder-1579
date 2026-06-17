@@ -103,7 +103,12 @@ export default function Inventory() {
     const unitCost = calculateProductCost(product, ingredients);
     const totalCost = unitCost * wasteForm.quantity;
 
-    product.recipe.forEach((item) => {
+    const recipeSnapshot = product.recipe.map(r => ({
+      ingredientId: r.ingredientId,
+      quantity: r.quantity,
+    }));
+
+    recipeSnapshot.forEach((item) => {
       updateStock(item.ingredientId, -item.quantity * wasteForm.quantity);
     });
 
@@ -113,6 +118,7 @@ export default function Inventory() {
       quantity: wasteForm.quantity,
       cost: totalCost,
       note: wasteForm.note,
+      recipeSnapshot,
     });
 
     showToast('success', '损耗记录已保存，库存已自动扣减');
@@ -120,14 +126,21 @@ export default function Inventory() {
   };
 
   const handleDeleteWaste = (record: WasteRecord) => {
-    const product = products.find((p) => p.id === record.productId);
-    if (product) {
-      product.recipe.forEach((item) => {
+    const snapshot = record.recipeSnapshot;
+    if (snapshot && snapshot.length > 0) {
+      snapshot.forEach((item) => {
         updateStock(item.ingredientId, item.quantity * record.quantity);
       });
+    } else {
+      const product = products.find((p) => p.id === record.productId);
+      if (product) {
+        product.recipe.forEach((item) => {
+          updateStock(item.ingredientId, item.quantity * record.quantity);
+        });
+      }
     }
     deleteRecord(record.id);
-    showToast('success', '损耗记录已删除，库存已恢复');
+    showToast('success', '损耗记录已删除，库存已按登记时配方恢复');
   };
 
   return (

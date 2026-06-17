@@ -31,6 +31,12 @@ export interface ProductionPlan {
   items: ProductionItem[];
   totalCost: number;
   status: 'draft' | 'confirmed';
+  inventoryDeducted: boolean;
+}
+
+export interface WasteIngredientSnapshot {
+  ingredientId: string;
+  quantity: number;
 }
 
 export interface WasteRecord {
@@ -40,6 +46,7 @@ export interface WasteRecord {
   quantity: number;
   cost: number;
   note: string;
+  recipeSnapshot: WasteIngredientSnapshot[];
 }
 
 export interface IngredientRequirement {

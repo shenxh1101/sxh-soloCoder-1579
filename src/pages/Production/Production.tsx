@@ -24,7 +24,7 @@ import type { ProductionItem } from '@/types';
 
 export default function Production() {
   const { products } = useProductStore();
-  const { ingredients } = useIngredientStore();
+  const { ingredients, updateStock } = useIngredientStore();
   const { plans, addPlan, updatePlan, getPlanByDate } = useProductionStore();
   const { showToast } = useToast();
 
@@ -78,11 +78,32 @@ export default function Production() {
       return;
     }
 
+    if (existingPlan && existingPlan.inventoryDeducted) {
+      existingPlan.items.forEach(item => {
+        const product = products.find(p => p.id === item.productId);
+        if (product) {
+          product.recipe.forEach(ri => {
+            updateStock(ri.ingredientId, ri.quantity * item.quantity);
+          });
+        }
+      });
+    }
+
+    validItems.forEach(item => {
+      const product = products.find(p => p.id === item.productId);
+      if (product) {
+        product.recipe.forEach(ri => {
+          updateStock(ri.ingredientId, -ri.quantity * item.quantity);
+        });
+      }
+    });
+
     if (existingPlan) {
       updatePlan(existingPlan.id, {
         items: validItems,
         totalCost,
         status: 'draft',
+        inventoryDeducted: true,
       });
     } else {
       addPlan({
@@ -90,19 +111,42 @@ export default function Production() {
         items: validItems,
         totalCost,
         status: 'draft',
+        inventoryDeducted: true,
       });
     }
 
     setIsConfirmed(false);
-    showToast('success', '生产计划已保存');
+    showToast('success', '生产计划已保存，原料库存已同步扣减');
   };
 
   const handleConfirm = () => {
     const existingPlan = getPlanByDate(selectedDate);
     if (existingPlan) {
-      updatePlan(existingPlan.id, { status: 'confirmed' });
+      if (!existingPlan.inventoryDeducted) {
+        existingPlan.items.forEach(item => {
+          const product = products.find(p => p.id === item.productId);
+          if (product) {
+            product.recipe.forEach(ri => {
+              updateStock(ri.ingredientId, -ri.quantity * item.quantity);
+            });
+          }
+        });
+        updatePlan(existingPlan.id, { 
+          status: 'confirmed',
+          inventoryDeducted: true,
+        });
+      } else {
+        updatePlan(existingPlan.id, { status: 'confirmed' });
+      }
       setIsConfirmed(true);
       showToast('success', '生产计划已确认，可以开始采购啦！');
+    } else {
+      handleSave();
+      const plan = getPlanByDate(selectedDate);
+      if (plan) {
+        updatePlan(plan.id, { status: 'confirmed' });
+        setIsConfirmed(true);
+      }
     }
   };
 

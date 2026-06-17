@@ -72,10 +72,66 @@ export const defaultProducts: Product[] = [
   },
 ];
 
-const generateWasteRecords = (): WasteRecord[] => {
-  const records: WasteRecord[] = [];
+const calculateProductCost = (recipe: { ingredientId: string; quantity: number }[], ingredients: Ingredient[]): number => {
+  return recipe.reduce((total, item) => {
+    const ingredient = ingredients.find((i) => i.id === item.ingredientId);
+    if (ingredient) {
+      return total + item.quantity * ingredient.price;
+    }
+    return total;
+  }, 0);
+};
+
+const generateProductionPlans = (): ProductionPlan[] => {
+  const plans: ProductionPlan[] = [];
   const today = new Date();
   const products = defaultProducts;
+  const ingredients = defaultIngredients;
+  
+  const ingredientUsage: Record<string, number> = {};
+  ingredients.forEach(i => { ingredientUsage[i.id] = 0; });
+
+  for (let i = 6; i >= 0; i--) {
+    const date = new Date(today);
+    date.setDate(date.getDate() - i);
+    const dateStr = date.toISOString().split('T')[0];
+    
+    const items = products.map(product => {
+      const quantity = Math.floor(Math.random() * 15) + 10;
+      product.recipe.forEach(ri => {
+        ingredientUsage[ri.ingredientId] += ri.quantity * quantity;
+      });
+      return { productId: product.id, quantity };
+    });
+
+    const totalCost = items.reduce((sum, item) => {
+      const product = products.find(p => p.id === item.productId);
+      if (product) {
+        return sum + calculateProductCost(product.recipe, ingredients) * item.quantity;
+      }
+      return sum;
+    }, 0);
+    
+    plans.push({
+      id: `plan-${dateStr}`,
+      date: dateStr,
+      items,
+      totalCost,
+      status: 'confirmed',
+      inventoryDeducted: true,
+    });
+  }
+
+  ingredients.forEach(i => {
+    i.stock = Math.max(0, i.stock - ingredientUsage[i.id]);
+  });
+  
+  return plans;
+};
+
+const generateWasteRecords = (ingredients: Ingredient[], products: Product[]): WasteRecord[] => {
+  const records: WasteRecord[] = [];
+  const today = new Date();
   
   for (let i = 6; i >= 0; i--) {
     const date = new Date(today);
@@ -86,13 +142,25 @@ const generateWasteRecords = (): WasteRecord[] => {
       if (Math.random() > 0.3) {
         const quantity = Math.floor(Math.random() * 3) + (idx % 2);
         if (quantity > 0) {
+          const unitCost = calculateProductCost(product.recipe, ingredients);
           records.push({
             id: `waste-${dateStr}-${product.id}`,
             date: dateStr,
             productId: product.id,
             quantity,
-            cost: 0,
+            cost: unitCost * quantity,
             note: '',
+            recipeSnapshot: product.recipe.map(r => ({
+              ingredientId: r.ingredientId,
+              quantity: r.quantity,
+            })),
+          });
+
+          product.recipe.forEach(ri => {
+            const ing = ingredients.find(i => i.id === ri.ingredientId);
+            if (ing) {
+              ing.stock = Math.max(0, ing.stock - ri.quantity * quantity);
+            }
           });
         }
       }
@@ -102,32 +170,5 @@ const generateWasteRecords = (): WasteRecord[] => {
   return records;
 };
 
-const generateProductionPlans = (): ProductionPlan[] => {
-  const plans: ProductionPlan[] = [];
-  const today = new Date();
-  const products = defaultProducts;
-  
-  for (let i = 6; i >= 0; i--) {
-    const date = new Date(today);
-    date.setDate(date.getDate() - i);
-    const dateStr = date.toISOString().split('T')[0];
-    
-    const items = products.map(product => ({
-      productId: product.id,
-      quantity: Math.floor(Math.random() * 20) + 10,
-    }));
-    
-    plans.push({
-      id: `plan-${dateStr}`,
-      date: dateStr,
-      items,
-      totalCost: 0,
-      status: 'confirmed',
-    });
-  }
-  
-  return plans;
-};
-
-export const defaultWasteRecords: WasteRecord[] = generateWasteRecords();
-export const defaultProductionPlans: ProductionPlan[] = generateProductionPlans();
+export const defaultProductionPlans = generateProductionPlans();
+export const defaultWasteRecords = generateWasteRecords(defaultIngredients, defaultProducts);
