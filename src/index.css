@@ -1,0 +1,107 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.6;
+  font-weight: 400;
+  color: #5D4037;
+  background-color: #F5EFE0;
+  
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #F5EFE0 0%, #F9F3E3 50%, #FFFAF0 100%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+@layer components {
+  .btn-primary {
+    @apply px-4 py-2 bg-wheat text-white rounded-lg font-medium
+           hover:bg-bakery-700 active:bg-bakery-800
+           transition-all duration-200 shadow-soft hover:shadow-medium
+           hover:-translate-y-0.5;
+  }
+
+  .btn-secondary {
+    @apply px-4 py-2 bg-cream text-crust border border-bakery-300 rounded-lg font-medium
+           hover:bg-bakery-100 active:bg-bakery-200
+           transition-all duration-200;
+  }
+
+  .btn-danger {
+    @apply px-4 py-2 bg-red-500 text-white rounded-lg font-medium
+           hover:bg-red-600 active:bg-red-700
+           transition-all duration-200;
+  }
+
+  .card {
+    @apply bg-cream rounded-xl shadow-card border border-bakery-200/50
+           hover:shadow-soft transition-shadow duration-200;
+  }
+
+  .card-hover {
+    @apply hover:-translate-y-1 hover:shadow-medium transition-all duration-200;
+  }
+
+  .input-field {
+    @apply w-full px-3 py-2 border border-bakery-300 rounded-lg
+           bg-cream/50 text-bread
+           focus:outline-none focus:ring-2 focus:ring-wheat/50 focus:border-wheat
+           transition-all duration-200;
+  }
+
+  .input-field::placeholder {
+    @apply text-bakery-400;
+  }
+
+  .nav-item {
+    @apply flex items-center gap-3 px-4 py-3 rounded-lg text-bakery-800
+           hover:bg-bakery-200/60 hover:text-crust
+           transition-all duration-200 cursor-pointer;
+  }
+
+  .nav-item.active {
+    @apply bg-wheat text-white shadow-soft hover:bg-wheat;
+  }
+
+  .stat-card {
+    @apply p-5 rounded-xl shadow-card border border-bakery-200/50
+           transition-all duration-300 hover:shadow-medium;
+  }
+
+  .table-row {
+    @apply border-b border-bakery-200/50 last:border-b-0
+           hover:bg-bakery-100/50 transition-colors duration-150;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F5EFE0;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D4A574;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B08050;
+}
